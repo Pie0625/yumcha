@@ -44,10 +44,10 @@ Yumcha helps you and your friends find a good place to *lepak* (hang out). Start
 ## Tech stack
 
 - HTML, CSS and JavaScript (no framework for now)
+- Look and feel: a quiet vintage cafe style in `css/styles.css`. The colors and fonts are set once at the top of that file (`:root`). Headings use [Fraunces](https://fonts.google.com/specimen/Fraunces) and body text uses [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans), both loaded from Google Fonts
 - Cafe data stored in a JavaScript file (`data/cafes.js`) for v1
 - [Leaflet](https://leafletjs.com) for the map (a copy is in `js/vendor/`, version 1.9.4, BSD 2-Clause licence) with map pictures from [OpenStreetMap](https://www.openstreetmap.org)
 - [Supabase](https://supabase.com) for accounts, posts and reports (a copy of its browser library is in `js/vendor/`, version 2.117.3, MIT licence)
-- Planned: Leaflet + OpenStreetMap for maps
 
 ## Getting started
 
