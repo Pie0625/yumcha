@@ -332,6 +332,7 @@
             '<div class="field"><label for="post-area">Area (optional)</label><input id="post-area" maxlength="80" placeholder="e.g. Bangsar"></div>' +
             '<div class="field"><label for="post-maps">Google Maps link (optional)</label><input id="post-maps" type="url" maxlength="300" inputmode="url" placeholder="https://maps.app.goo.gl/...">' +
               '<p class="field-hint">In Google Maps, press Share, then Copy link.</p></div>' +
+            '<p class="field-hint" id="post-ref-note" hidden>This place is linked to the Nearby page, so your review will show up there too.</p>' +
           '</div>' +
           ratingsHtml +
         '</div>' +
@@ -361,6 +362,19 @@
     d.querySelector('#post-name').value = A.suggestedName(state.user);
     if (prefill.cafe && cafeById(prefill.cafe)) cafeSel.value = prefill.cafe;
 
+    // A place sent from the Nearby page: fill in the fields. Changing any of them unlinks it.
+    var placeRef = '';
+    function unlink() { placeRef = ''; d.querySelector('#post-ref-note').hidden = true; }
+    if (!cafeSel.value && prefill.place) {
+      d.querySelector('#post-place').value = prefill.place;
+      d.querySelector('#post-area').value = prefill.area || '';
+      d.querySelector('#post-maps').value = prefill.maps || '';
+      if (prefill.ref) { placeRef = prefill.ref; d.querySelector('#post-ref-note').hidden = false; }
+    }
+    ['#post-place', '#post-area', '#post-maps'].forEach(function (sel) {
+      d.querySelector(sel).addEventListener('input', unlink);
+    });
+
     function syncPlace() { d.querySelector('#other-place').hidden = !!cafeSel.value; }
     function setKind(k) {
       kind = k;
@@ -387,7 +401,7 @@
     function close() { photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); d.close(); }
 
     syncPlace(); setKind('recommendation'); drawThumbs();
-    cafeSel.addEventListener('change', syncPlace);
+    cafeSel.addEventListener('change', function () { syncPlace(); unlink(); });
     d.addEventListener('click', function (e) {
       var k = e.target.closest('[data-kind]');
       if (k) setKind(k.getAttribute('data-kind'));
@@ -458,7 +472,16 @@
         }, Promise.resolve());
       }).then(function () {
         row.photos = uploaded;
-        return client.from('posts').insert(row);
+        if (placeRef && kind === 'recommendation' && !row.cafe_id) row.place_ref = placeRef;
+        return client.from('posts').insert(row).then(function (res) {
+          // If the place_ref column has not been added in Supabase yet (supabase/place_ref.sql),
+          // post without the link rather than failing.
+          if (res.error && row.place_ref && /place_ref/.test(String(res.error.message || ''))) {
+            delete row.place_ref;
+            return client.from('posts').insert(row);
+          }
+          return res;
+        });
       }).then(function (res) {
         if (res.error) throw res.error;
         close();
@@ -473,10 +496,28 @@
     d.showModal();
   }
 
+  // Links such as community/?new=1&place=...&ref=osm:node/1 come from the Nearby page.
+  // Everything is checked here, because anyone can type or share a link like that.
+  var PLACE_REF = /^osm:(node|way|relation)\/[0-9]{1,12}$/;
+  function prefillFromQuery(qs) {
+    var maps = (qs.get('maps') || '').trim();
+    var ref = (qs.get('ref') || '').trim();
+    return {
+      cafe: qs.get('cafe') || '',
+      place: (qs.get('place') || '').trim().slice(0, 80),
+      area: (qs.get('area') || '').trim().slice(0, 80),
+      maps: maps.length <= 300 && MAPS_URL.test(maps) ? maps : '',
+      ref: PLACE_REF.test(ref) ? ref : ''
+    };
+  }
+
   function startCompose(prefill) {
     if (!state.user) {
       // The login page brings people back here, and ?new=1 opens the form for them.
-      var back = Y.root + 'community/?new=1' + (prefill && prefill.cafe ? '&cafe=' + encodeURIComponent(prefill.cafe) : '');
+      var back = Y.root + 'community/?new=1';
+      ['cafe', 'place', 'area', 'maps', 'ref'].forEach(function (k) {
+        if (prefill && prefill[k]) back += '&' + k + '=' + encodeURIComponent(prefill[k]);
+      });
       A.openAuth('signin', 'Sign in to post', back);
       return;
     }
@@ -502,7 +543,7 @@
     renderAccount();
     var qs = new URLSearchParams(window.location.search);
     if (qs.get('new') === '1') {
-      startCompose({ cafe: qs.get('cafe') || '' });
+      startCompose(prefillFromQuery(qs));
       if (window.history && history.replaceState) history.replaceState(null, '', window.location.pathname);
     }
     return loadPosts(true);

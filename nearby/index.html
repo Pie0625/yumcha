@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nearby: Yumcha</title>
+  <meta name="theme-color" content="#1a130f">
+  <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="description" content="Find real cafes around you right now, nearest first, with directions, phone numbers and what the community says.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/vendor/leaflet.css">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="hero hero-compact">
+    <div class="wrap">
+      <nav class="site-nav" aria-label="Main">
+        <a class="brand-link" href="../home/">Yumcha</a>
+        <div class="site-links">
+          <a href="../home/">Cafes</a>
+          <a href="./" aria-current="page">Nearby</a>
+          <a href="../community/">Community</a>
+        </div>
+      </nav>
+      <h1>Near <em>you</em></h1>
+      <p class="lede">Real cafes around where you are right now, nearest first.</p>
+    </div>
+  </header>
+
+  <main class="wrap" id="nearby">
+    <p class="feed-note">Loading...</p>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Cafe locations and details &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Ratings, photos and reviews come from the Yumcha community.</p>
+    <p class="copyright">&copy; 2026 <a href="https://github.com/Pie0625" target="_blank" rel="noopener noreferrer">Pie</a>. All rights reserved.</p>
+  </footer>
+
+  <script src="../data/cafes.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/nearby.js"></script>
+</body>
+</html>
