@@ -78,6 +78,10 @@ Use lowercase letters, numbers and dashes in the `id`. Then commit the new folde
 
 Every cafe needs `lat` and `lng` in `data/cafes.js` to show up on the map (right-click a place in Google Maps and click the numbers to copy them). The map pictures come from OpenStreetMap's free public servers, which is fine for a small site but not for heavy traffic. If the site grows a lot, switch to a map provider with a free plan and change `TILES` at the top of `js/map.js`. Keep the OpenStreetMap credit that shows in the corner of the map.
 
+### Nearby (real location)
+
+The **Nearby** page (`nearby/`) asks the visitor for their location, looks up real cafes around them live from OpenStreetMap (through the free Overpass API), and lists them nearest first with distance, walking time, a Directions link, phone and website when OpenStreetMap has them, plus a map. "Follow me" keeps the list updated as they move. OpenStreetMap has no photos or reviews, so those come from the Community: posts that were started from a Nearby cafe's **Recommend this place** link are shown under that cafe. To turn that on, run `supabase/place_ref.sql` once in the SQL Editor, after `schema.sql` and `community.sql`. Without it Nearby still works and posts still save, they just are not linked to the cafe. The Overpass servers are free and shared, so results are cached for 10 minutes. Keep the OpenStreetMap credit. Google Places can be added later for Google photos and reviews, but it needs an API key and billing.
+
 ### Adding photos to a cafe
 
 A cafe can have one photo or several. In `data/cafes.js`:
@@ -144,6 +148,8 @@ yumcha/
 ├── css/styles.css  # styles
 ├── js/app.js       # list page: filters, sorting, location
 ├── js/map.js       # map view on the list page
+├── js/nearby.js    # Nearby page: real location + live cafes from OpenStreetMap
+├── nearby/         # the Nearby page (yumcha/nearby/)
 ├── js/detail.js    # cafe page
 ├── js/common.js    # shared helpers (photos, escaping)
 ├── community/      # the Community page (yumcha/community/)
@@ -155,7 +161,7 @@ yumcha/
 ├── js/config.js    # your Supabase project URL and public key
 ├── js/vendor/      # copies of the Supabase and Leaflet (map) libraries, so no outside download
 ├── css/vendor/     # Leaflet's own styles
-├── supabase/       # schema.sql and community.sql: tables and security rules, run once each
+├── supabase/       # schema.sql, community.sql and place_ref.sql: tables and security rules, run once each, in that order
 ├── data/cafes.js   # sample cafe data
 ├── images/         # cafe pictures (sample illustrations for now)
 ├── icons/          # logo and favicons (logo.svg is the master)
